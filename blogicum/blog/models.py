@@ -65,6 +65,8 @@ class Post(BaseModel):
         Category, models.SET_NULL, null=True,
         verbose_name='Категория', related_name='posts',
     )
+    image = models.ImageField('Изображение', upload_to='posts_images',
+                              blank=True)
 
     class Meta:
         verbose_name = 'публикация'
@@ -73,3 +75,23 @@ class Post(BaseModel):
 
     def __str__(self):
         return self.title
+
+
+class Comment(models.Model):
+    post = models.ForeignKey(
+        Post, models.CASCADE,
+        verbose_name='Публикация', related_name='comments',
+    )
+    author = models.ForeignKey(
+        User, models.CASCADE, verbose_name='Автор комментария',
+    )
+    text = models.TextField('Текст комментария')
+    created_at = models.DateTimeField('Дата комментария', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'комментарий'
+        verbose_name_plural = 'Комментарии'
+        ordering = ('created_at',)
+
+    def __str__(self):
+        return self.text[:50]
